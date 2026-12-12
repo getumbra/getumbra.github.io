@@ -39887,7 +39887,7 @@ Pong = {
 
   /* ---------- Update button: download the newest Umbra ---------- */
   // This file's version. Files from before 1.4.3 have no number and count as 1.4.2.
-  const VERTX_VERSION = '1.7.0';   // bumped automatically when the founder publishes from the Admin panel
+  const VERTX_VERSION = '1.7.1';   // bumped automatically when the founder publishes from the Admin panel
   window.vxVersion = VERTX_VERSION;
   // Where new versions are published: GitHub Releases of this repo. To publish: upload the new file as
   // vertx.html, then create a release whose tag is the version (e.g. v1.4.6). The newest release wins;
@@ -41481,7 +41481,7 @@ Pong = {
   joinBtn.addEventListener('click', e => { e.stopPropagation(); if (!cMe) return; if (!cGrpReady) return cNote('Group chats aren\'t ready yet.'); joinPanel(joinBtn); });
 
   /*vx-share-1*/ // 1.7.0: share Umbra with a personal invite link
-  const SHARE_SITE = 'https://dominickcesarino-hash.github.io/umbra/';
+  const SHARE_SITE = 'https://getumbra.github.io/';
   const shareBtn = vxH('button', 'ico'); shareBtn.type = 'button'; shareBtn.id = 'homeShare'; shareBtn.title = 'Share Umbra with friends';
   shareBtn.setAttribute('aria-label', 'Share Umbra'); shareBtn.setAttribute('aria-haspopup', 'dialog'); shareBtn.setAttribute('aria-expanded', 'false');
   shareBtn.innerHTML = SVG('<circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"></path>', 18);
