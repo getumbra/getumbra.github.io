@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umbra: download</title>
+<meta name="description" content="Download Umbra: games, music, chat with friends and your own new tab, all in one file.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B4BFF'/%3E%3Cpath d='M20 16v19a12 12 0 0024 0V16' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#07080D; --surface:#10121B; --line:#232838; --ink:#E8EAF2; --muted:#9AA0B6; --accent:#3B4BFF; --accent2:#7C8BFF; }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .wrap { width:min(1040px,100% - 40px); margin:0 auto; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:22px 0; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px; letter-spacing:.01em; text-decoration:none; }
+  .brand svg { width:32px; height:32px; }
+  .gh { display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:14px; font-weight:600; text-decoration:none; }
+  .gh:hover { color:var(--ink); border-color:#3A4160; }
+  .gh svg { width:18px; height:18px; fill:currentColor; }
+
+  .hero { position:relative; text-align:center; padding:56px 0 40px; isolation:isolate; }
+  .eclipse { position:absolute; left:50%; top:10px; width:300px; height:300px; transform:translateX(-50%); border-radius:50%; background:var(--bg);
+    box-shadow:0 0 0 2px rgba(124,139,255,.55), 0 0 60px 10px rgba(59,75,255,.55), 0 0 160px 40px rgba(59,75,255,.25); z-index:-1; }
+  @media (prefers-reduced-motion:no-preference) { .eclipse { animation:glow 6s ease-in-out infinite; } }
+  @keyframes glow { 50% { box-shadow:0 0 0 2px rgba(124,139,255,.7), 0 0 80px 14px rgba(59,75,255,.65), 0 0 200px 60px rgba(59,75,255,.3); } }
+  h1 { margin:52px 0 0; font-size:clamp(56px,10vw,104px); line-height:1; letter-spacing:-.04em; font-weight:800; }
+  .invite { margin:96px auto -96px; width:fit-content; max-width:100%; padding:8px 16px; border-radius:999px; background:rgba(59,75,255,.16); border:1px solid rgba(124,139,255,.45); color:var(--ink); font-size:15px; }
+  .invite[hidden] { display:none; }
+  .invite b { color:var(--accent2); }
+  .tag { margin:112px auto 30px; max-width:560px; color:var(--muted); font-size:clamp(17px,2.2vw,20px); }
+
+  .cta { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:10px; height:54px; padding:0 26px; border-radius:14px; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink); font:700 16px system-ui,sans-serif; text-decoration:none; cursor:pointer; }
+  .btn svg { width:20px; height:20px; flex:none; }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; box-shadow:0 10px 30px rgba(59,75,255,.35); }
+  .btn.primary:hover { background:#4B5AFF; }
+  .btn:not(.primary):hover { border-color:#3A4160; }
+  .btn:focus-visible, .gh:focus-visible, .linkbtn:focus-visible { outline:3px solid var(--accent2); outline-offset:3px; }
+  .btn[aria-busy="true"] { opacity:.75; cursor:progress; }
+  .meta { margin:14px 0 0; color:var(--muted); font-size:14px; min-height:1.5em; }
+  .meta b { color:var(--ink); font-weight:600; }
+  .drive { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; margin:22px auto 0; padding:12px 18px; width:fit-content; max-width:100%; border:1px solid var(--line); border-radius:14px; background:var(--surface); font-size:14.5px; }
+  .drive svg { width:20px; height:18px; }
+  #driveSlot { min-height:30px; display:flex; align-items:center; }
+  #driveSlot .wait { color:var(--muted); font-size:13px; }
+  .status { margin:10px auto 0; max-width:520px; font-size:14px; min-height:1.4em; }
+  .status.ok { color:#4ADE80; } .status.bad { color:#F07178; }
+  .notes { margin:22px auto 0; max-width:560px; padding:14px 18px; border:1px solid var(--line); border-radius:14px; background:var(--surface); text-align:left; font-size:14.5px; color:var(--muted); }
+  .notes[hidden] { display:none; }
+  .notes b { display:block; margin-bottom:4px; color:var(--ink); font-size:13px; letter-spacing:.05em; text-transform:uppercase; }
+
+  section { padding:48px 0; }
+  h2 { margin:0 0 20px; font-size:26px; letter-spacing:-.02em; text-align:center; }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; counter-reset:s; padding:0; margin:0; list-style:none; }
+  .steps li { position:relative; padding:22px 20px 20px; border:1px solid var(--line); border-radius:16px; background:var(--surface); counter-increment:s; }
+  .steps li::before { content:counter(s); display:grid; place-items:center; width:30px; height:30px; margin-bottom:12px; border-radius:50%; background:rgba(59,75,255,.18); color:var(--accent2); font-weight:800; font-size:14px; }
+  .steps h3 { margin:0 0 6px; font-size:17px; }
+  .steps p { margin:0; color:var(--muted); font-size:14.5px; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .card { padding:18px; border:1px solid var(--line); border-radius:16px; background:var(--surface); }
+  .card svg { width:26px; height:26px; color:var(--accent2); margin-bottom:10px; }
+  .card h3 { margin:0 0 4px; font-size:16px; }
+  .card p { margin:0; color:var(--muted); font-size:14px; }
+  .faq { max-width:680px; margin:0 auto; }
+  details { border-bottom:1px solid var(--line); padding:14px 0; }
+  summary { cursor:pointer; font-weight:650; list-style:none; display:flex; justify-content:space-between; gap:12px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; color:var(--muted); font-weight:400; font-size:20px; line-height:1; }
+  details[open] summary::after { content:"\2013"; }
+  details p { margin:8px 0 0; color:var(--muted); font-size:15px; }
+  .linkbtn { padding:0; border:0; background:none; color:var(--accent2); font:inherit; text-decoration:underline; cursor:pointer; }
+  footer { padding:34px 0 46px; color:var(--muted); font-size:13.5px; text-align:center; border-top:1px solid var(--line); margin-top:30px; }
+  @media (max-width:760px) { .invite { margin:80px auto -80px; }  .steps, .grid { grid-template-columns:1fr; } .btn { width:100%; } .eclipse { width:240px; height:240px; } h1 { margin-top:46px; } .tag { margin-top:96px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="./" aria-label="Umbra home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#3B4BFF"/><path d="M20 16v19a12 12 0 0024 0V16" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/></svg>
+      Umbra
+    </a>
+    <a class="gh" id="ghLink" href="https://github.com/getumbra/getumbra.github.io">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="eclipse" aria-hidden="true"></div>
+      <h1>Umbra</h1>
+      <p class="invite" id="invite" hidden></p>
+      <p class="tag">Games, music, chat with friends and your own new tab page, all in one file.</p>
+      <div class="cta">
+        <a class="btn primary" id="dl" href="Umbra.html" download="Umbra.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span id="dlText">Download Umbra</span>
+        </a>
+      </div>
+      <p class="meta" id="meta" aria-live="polite">&nbsp;</p>
+      <div class="drive" id="drive">
+        <svg viewBox="0 0 87.3 78" aria-hidden="true"><path d="M6.6 66.85l3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3L27.5 53H0c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="M43.65 25L29.9 1.2c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44A9.06 9.06 0 000 53h27.5z" fill="#00ac47"/><path d="M73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5H59.8l5.85 11.5z" fill="#ea4335"/><path d="M43.65 25L57.4 1.2C56.05.4 54.5 0 52.9 0H34.4c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="M59.8 53H27.5L13.75 76.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="M73.4 26.5l-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3L43.65 25 59.8 53h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>
+        <span>Or save it straight to Google Drive:</span>
+        <div id="driveSlot"><span class="wait">loading…</span></div>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <div class="notes" id="notes" hidden><b>What's new</b><span id="notesText"></span></div>
+    </div>
+
+    <section aria-labelledby="howH">
+      <h2 id="howH">Get started in a minute</h2>
+      <ol class="steps">
+        <li><h3>Get the file</h3><p>Download Umbra.html, or save it to your Google Drive.</p></li>
+        <li><h3>Open it</h3><p>Double-click Umbra.html. It opens in your browser, no install needed. From Drive, open it from the Files app or download it first.</p></li>
+        <li><h3>Make an account</h3><p>Just a username and password. No email, no codes. Then enjoy.</p></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="featH">
+      <h2 id="featH">What's inside</h2>
+      <div class="grid">
+        <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg><h3>Games</h3><p>Hundreds of games, with favorites and saves that follow your account.</p></div>
+        <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg><h3>Always up to date</h3><p>Umbra tells you when there's a new version and updates in one click.</p></div>
+        <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><h3>Music</h3><p>Search and play music while you browse.</p></div>
+        <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg><h3>Chat &amp; friends</h3><p>Channels, DMs, group chats, voice notes, GIFs and a friends list.</p></div>
+        <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><h3>Your new tab</h3><p>Shortcuts, clock, weather, to-do list, notes and a countdown.</p></div>
+        <div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></svg><h3>Themes</h3><p>Eclipse and more themes, custom colors and wallpapers.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="faqH">
+      <h2 id="faqH">Questions</h2>
+      <div class="faq">
+        <details><summary>How do I update Umbra?</summary><p>You don't need to come back here. When a new version is out, Umbra tells you itself and you can download it from the notice.</p></details>
+        <details><summary>Do I need an email?</summary><p>No. Pick a username and a password and you're in.</p></details>
+        <details><summary>Saving to Google Drive didn't work</summary><p>Some school or work accounts block saving files from other sites. Use <button class="linkbtn" type="button" id="dl2">Download</button> instead, then drag the file into your Drive.</p></details>
+        <details><summary>It says the file might be harmful</summary><p>Browsers show that warning for any downloaded web page file. Choose Keep to finish the download.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>Umbra · <a href="https://github.com/getumbra/getumbra.github.io">Source on GitHub</a></footer>
+</div>
+
+<script>
+(() => {
+  // The newest release comes straight from Umbra's update server, so this page never needs editing.
+  const SB = 'https://sityipasdfukkpohgzpa.supabase.co', KEY = 'sb_publishable_OJ8xNcYOsGHUIMRHGeZutA_zqDy9y9a';
+  const $ = id => document.getElementById(id);
+  const local = new URL('Umbra.html', location.href).href;   // copy kept in this repo, used if the server can't be reached
+  let fileUrl = local, version = '';
+
+  const say = (t, kind) => { const s = $('status'); s.className = 'status' + (kind ? ' ' + kind : ''); s.textContent = t || ''; };
+
+  const loadLatest = async () => {
+    try {
+      const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 8000);
+      const r = await fetch(SB + '/rest/v1/vx_release?select=version,file,notes,created_at&order=id.desc&limit=1', { cache: 'no-store', signal: ac.signal, headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } });
+      clearTimeout(t);
+      const rows = r.ok ? await r.json() : [];
+      const x = rows && rows[0];
+      if (!x || !/^\d+(\.\d+){1,3}$/.test(x.version) || !/^[\w.() -]+\.html$/.test(x.file)) throw new Error('no release');
+      version = x.version;
+      fileUrl = SB + '/storage/v1/object/public/releases/' + encodeURIComponent(x.file);
+      $('dl').href = fileUrl + '?download=Umbra.html';
+      $('dlText').textContent = 'Download Umbra ' + version;
+      const when = new Date(x.created_at);
+      $('meta').innerHTML = '';
+      const b = document.createElement('b'); b.textContent = 'Version ' + version;
+      $('meta').append(b, ' · released ' + when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' · about 5 MB · works in Chrome, Edge and Firefox');
+      if (x.notes) { $('notesText').textContent = String(x.notes).replace(/^New:\s*/i, ''); $('notes').hidden = false; }
+    } catch (_) {
+      $('meta').textContent = 'About 5 MB · works in Chrome, Edge and Firefox';
+    }
+  };
+  const latestP = loadLatest();
+  // Personal invite links: ?ref=username
+  const ref = (new URLSearchParams(location.search).get('ref') || '').toLowerCase().replace(/^@/, '');
+  if (/^[a-z0-9_]{3,20}$/.test(ref)) {
+    const iv = $('invite'); iv.append('\ud83d\udc4b ', Object.assign(document.createElement('b'), { textContent: '@' + ref }), ' invited you to Umbra'); iv.hidden = false;
+    const step = document.querySelector('.steps li:nth-child(3) p'); if (step) step.textContent = 'Just a username and password. Under \u201cWho invited you?\u201d type ' + ref + '. Then enjoy.';
+  }
+
+  $('dl2').addEventListener('click', () => $('dl').click());
+
+  // Save to Google Drive: Google's official button copies the file into the person's own Drive.
+  const driveFail = () => { $('driveSlot').innerHTML = ''; const t = document.createElement('span'); t.className = 'wait'; t.textContent = 'not available here. Download it, then drag it into Drive.'; $('driveSlot').appendChild(t); };
+  const driveRender = () => {
+    window.___gcfg = { parsetags: 'explicit' };
+    const s = document.createElement('script'); s.src = 'https://apis.google.com/js/platform.js'; s.async = true;
+    const to = setTimeout(driveFail, 10000);
+    s.onerror = () => { clearTimeout(to); driveFail(); };
+    s.onload = () => {
+      if (!window.gapi || !gapi.load) { clearTimeout(to); return driveFail(); }
+      gapi.load('savetodrive', () => {
+        clearTimeout(to);
+        const slot = $('driveSlot'); slot.innerHTML = '';
+        try { gapi.savetodrive.render(slot, { src: fileUrl, filename: version ? 'Umbra ' + version + '.html' : 'Umbra.html', sitename: 'Umbra' }); } catch (_) { driveFail(); }
+      });
+    };
+    document.head.appendChild(s);
+  };
+  latestP.then(driveRender);
+})();
+</script>
+</body>
+</html>
