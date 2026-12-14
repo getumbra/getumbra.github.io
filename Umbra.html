@@ -4986,6 +4986,7 @@ textarea.cnInput{height:auto;min-height:110px;padding:10px 14px;resize:vertical;
 .cBadge.admin{background:#E2399E}
 .cBadge.mod{background:#2F9E63}
 .cBadge.founder{background:linear-gradient(135deg,#FFD25E,#F2A516);color:#3B2600}
+.cBadge.owner{background:linear-gradient(135deg,#C9A2FF,#8B5CF6);color:#1E0B3D}
 .cBadge.trial_mod{background:transparent;color:#2F9E63;box-shadow:inset 0 0 0 1.5px #2F9E63}
 .cBadge.developer{background:#6E56CF}
 .cBadge.discord{background:#5865F2}
@@ -34291,6 +34292,7 @@ Pong = {
   // Editor → profiles). Users have no update rights on profiles, so they can't give themselves one.
   const BADGES = {
     founder: ['Founder', '<path d="M4 8l4 3 4-6 4 6 4-3-2 10H6z"></path>'],
+    owner: ['Owner', '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"></path>'],
     admin: ['Admin', '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 005.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path>'],
     mod: ['Mod', '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path>'],
     trial_mod: ['Trial Mod', '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path>'],
@@ -34308,8 +34310,18 @@ Pong = {
     return s;
   };
   // Mirrors staff_rank() in the database, which is what actually enforces these.
-  const RANK = { founder: 5, admin: 4, developer: 3, mod: 2, trial_mod: 1 };   // developer: admin tools except deleting channels
-  const cRank = uid => RANK[cBadges.get(uid)] || 0;
+  const RANK = { founder: 6, owner: 5, admin: 4, developer: 3, mod: 2, trial_mod: 1 };   // developer: admin tools except deleting channels
+  /*vx-owner-1*/ // The server's own ranks (vx_staff_ranks): protected accounts have founder powers with no tag, and
+  // nobody can act on them, so to everyone else they count as out of reach.
+  const cSrvRank = new Map(), cProt = new Set(); let cSrvAt = 0;
+  const cSrvLoad = async force => {
+    if (!sb || (!force && Date.now() - cSrvAt < 60000)) return; cSrvAt = Date.now();
+    try { const { data, error } = await sb.rpc('vx_staff_ranks'); if (error || !Array.isArray(data)) return;
+      cSrvRank.clear(); cProt.clear(); data.forEach(r => { cSrvRank.set(r.id, r.rank | 0); if (r.protected) cProt.add(r.id); });
+      window.vxIsProtected = id => cProt.has(id);
+    } catch (_) {}
+  };
+  const cRank = uid => (cProt.has(uid) ? (cMe && cMe.id === uid ? 6 : 99) : (RANK[cBadges.get(uid)] || 0));
   const cMyRank = () => (cMe ? cRank(cMe.id) : 0);
   const cState = new Map();   // user id -> { banned, mutedUntil }
   // Works before the badge / mod-tools columns exist, too: falls back step by step.
@@ -34814,7 +34826,7 @@ Pong = {
     const miss = [...new Set(rows.map(r => r.user_id))].filter(id => !cNames.has(id));
     if (!miss.length) return;
     const data = await cProfiles(cols => sb.from('profiles').select(cols).in('id', miss));
-    (data || []).forEach(p => { cNames.set(p.id, p.username); cBadges.set(p.id, p.badge || ''); cState.set(p.id, { banned: !!p.banned, mutedUntil: p.muted_until || null }); cAvLearn(p); });
+    (data || []).forEach(p => { cNames.set(p.id, p.username); cBadges.set(p.id, p.badge || ''); cState.set(p.id, { banned: !!p.banned, mutedUntil: p.muted_until || null }); cAvLearn(p); }); cSrvLoad();
   };
   const cFetch = async before => {
     const k = cRxKind(), s0 = cSeq;
@@ -35926,7 +35938,7 @@ Pong = {
       const box = D.createElement('div'); box.className = 'cPopActs';
       if (!s.banned) {
         const pe = D.createElement('button'); pe.type = 'button'; pe.dataset.act = 'pfedit'; pe.textContent = 'Edit profile'; box.appendChild(pe);
-        if (my >= 5) { const ad = D.createElement('button'); ad.type = 'button'; ad.dataset.act = 'admin'; ad.textContent = 'Admin panel'; box.appendChild(ad); }
+        if (my >= 6) { const ad = D.createElement('button'); ad.type = 'button'; ad.dataset.act = 'admin'; ad.textContent = 'Admin panel'; box.appendChild(ad); }
         /*vx-pfmerge-1*/ if (!cPfCols) {
         const ch = D.createElement('button'); ch.type = 'button'; ch.dataset.act = 'avpick'; ch.textContent = cAvatars.has(uid) ? 'Change picture' : 'Upload a picture'; box.appendChild(ch);
         if (cAvatars.has(uid)) { const rm = D.createElement('button'); rm.type = 'button'; rm.dataset.act = 'avremove'; rm.textContent = 'Remove picture'; box.appendChild(rm); }
@@ -35957,7 +35969,7 @@ Pong = {
       if (my >= 2) acts.push([s.banned ? 'unban' : 'ban', s.banned ? 'Unban' : 'Ban from chat']);
       /*vx-purge-1*/ if (my >= 2) acts.push(['purge', 'Delete their recent messages']);
       if (my >= 4) acts.push(['delacct', 'Delete account']);
-      if (my >= 5 && cRank(uid) < 5) acts.push(['role', 'Change role']);
+      if (my >= 6 && cRank(uid) < 6) acts.push(['role', 'Change role']);
       const box = D.createElement('div'); box.className = 'cPopActs';
       acts.forEach(([k, label]) => { const b = D.createElement('button'); b.type = 'button'; b.dataset.act = k; b.textContent = label; if (k === 'ban' || k === 'delacct') b.className = 'danger'; box.appendChild(b); });
       cPop.appendChild(box);
@@ -35994,10 +36006,10 @@ Pong = {
     /*vx-purge-1*/ if (k === 'purge') { e.stopPropagation(); cPurgePanel(uid); return; }
     if (k === 'role') {   // founder: pick a role for this person
       e.stopPropagation();
-      const box = cPop.querySelector('.cPopActs'); if (!box) return;
+      const boxes = cPop.querySelectorAll('.cPopActs'), box = boxes[boxes.length - 1]; if (!box) return;
       box.textContent = '';
       const cur = cBadges.get(uid) || '';
-      [['admin', 'Admin'], ['developer', 'Developer'], ['mod', 'Mod'], ['trial_mod', 'Trial mod'], ['', 'Member (no role)']].forEach(([v, label]) => {
+      [['owner', 'Owner'], ['admin', 'Admin'], ['developer', 'Developer'], ['mod', 'Mod'], ['trial_mod', 'Trial mod'], ['', 'Member (no role)']].forEach(([v, label]) => {
         const r = D.createElement('button'); r.type = 'button'; r.dataset.act = 'setrole'; r.dataset.role = v;
         r.textContent = (v === cur ? '✓ ' : '') + label; if (v === cur) r.setAttribute('aria-current', 'true');
         box.appendChild(r);
@@ -36010,10 +36022,10 @@ Pong = {
       b.disabled = true;
       const { error } = await sb.rpc('mod_set_badge', { target: uid, new_badge: v });
       cPopClose();
-      if (error) return cNote(/not_allowed/.test(error.message || '') ? 'Only the founder can change roles.' : /mod_set_badge|function|schema cache/i.test(error.message || '') ? 'Roles aren\'t set up on the server yet: run umbra-set-badge.sql in Supabase.' : 'Couldn\'t change the role: ' + (error.message || 'error') + '.');
+      if (error) return cNote(/protected/.test(error.message || '') ? 'That account is protected: nobody can change it.' : /not_allowed/.test(error.message || '') ? 'Only the founder can change roles.' : /mod_set_badge|function|schema cache/i.test(error.message || '') ? 'Roles aren\'t set up on the server yet: run umbra-set-badge.sql in Supabase.' : 'Couldn\'t change the role: ' + (error.message || 'error') + '.');
       cBadges.set(uid, v);
       { const top = cLog.scrollTop; cRender(); cLog.scrollTop = top; }
-      cNote(name + (v ? ' is now ' + ({ admin: 'an admin', developer: 'a developer', mod: 'a mod', trial_mod: 'a trial mod' })[v] + '.' : ' no longer has a role.'));
+      cNote(name + (v ? ' is now ' + ({ owner: 'an owner', admin: 'an admin', developer: 'a developer', mod: 'a mod', trial_mod: 'a trial mod' })[v] + '.' : ' no longer has a role.'));
       return;
     }
     if (k === 'pfclear') {
@@ -37233,7 +37245,9 @@ Pong = {
       const { data } = await sb.auth.getSession(); const u = data && data.session && data.session.user;
       if (!u) return vxAdminTell(false);
       const { data: p } = await sb.from('profiles').select('badge').eq('id', u.id).maybeSingle();
-      vxAdminTell(p && p.badge === 'founder');
+      let top = p && p.badge === 'founder';
+      /*vx-owner-1*/ if (!top) { try { const { data: rk } = await sb.rpc('staff_rank'); top = (rk | 0) >= 6; } catch (_) {} }
+      vxAdminTell(top);
     } catch (_) {}
   };
   setTimeout(vxAdminCheck, 1200);
@@ -37378,10 +37392,10 @@ Pong = {
     const btn = (label, cls, fn) => { const b = el('button', 'b' + (cls ? ' ' + cls : ''), label); b.type = 'button'; if (fn) b.onclick = fn; return b; };
     const ago = t => { if (!t) return 'Never'; const m = (Date.now() - new Date(t)) / 60000; if (m < 2) return 'Just now'; if (m < 60) return Math.round(m) + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' h ago'; return new Date(t).toLocaleDateString(); };
     const when = t => t ? new Date(t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-    const errText = e => { const m = String((e && e.message) || e || ''); return /not_allowed|insufficient_rank/.test(m) ? 'Only the founder can do that.' : /schema cache|could not find the function|PGRST202/i.test(m) ? 'This isn\'t set up on the server yet.' : m || 'Something went wrong.'; };
+    const errText = e => { const m = String((e && e.message) || e || ''); return /protected/.test(m) ? 'That account is protected: nobody can change it.' : /not_allowed|insufficient_rank/.test(m) ? 'Only the founder can do that.' : /schema cache|could not find the function|PGRST202/i.test(m) ? 'This isn\'t set up on the server yet.' : m || 'Something went wrong.'; };
     const call = async (fn, args) => { try { await getSb(); } catch (_) { return { error: { message: 'Can\'t reach the Umbra server.' } }; } return sb.rpc(fn, args || {}); };
     const NAMES = { games: 'Games', movies: 'Movies & TV', chat: 'Chat', music: 'Music', connect: 'Connect', extensions: 'Extensions' };
-    const ROLE = { founder: 'Founder', admin: 'Admin', developer: 'Developer', mod: 'Mod', trial_mod: 'Trial mod' };
+    const ROLE = { founder: 'Founder', owner: 'Owner', admin: 'Admin', developer: 'Developer', mod: 'Mod', trial_mod: 'Trial mod' };
     const used = o => o ? Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => (NAMES[k] || k) + ' ×' + n).join(', ') : '';
 
     ov = el('div'); ov.id = 'vxAdmin'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Admin panel');
@@ -37497,6 +37511,7 @@ Pong = {
       async accounts() {
         loading();
         const r = await call('vx_admin_overview'); if (tab !== 'accounts') return; if (r.error) return failed(r.error);
+        /*vx-owner-1*/ const prs = await call('vx_staff_ranks'); const protIds = new Set(((prs && prs.data) || []).filter(x => x.protected).map(x => x.id));
         let rows = r.data || [], mode = 'all', q = '';
         const mid = new Date(); mid.setHours(0, 0, 0, 0);
         const today = a => (a.last_seen && new Date(a.last_seen) >= mid) || (a.last_sign_in_at && new Date(a.last_sign_in_at) >= mid);
@@ -37525,10 +37540,10 @@ Pong = {
             td(ago(a.last_seen || a.last_sign_in_at)); td(a.app_version || '—').classList.add('muted');
             td((a.messages | 0) + ' / ' + (a.dms | 0) + ' DM'); td(used(a.used_week) || '—').classList.add('muted');
             const m = td(''); const box2 = el('div', 'row');
-            const me = cMe && a.id === cMe.id, founder = a.badge === 'founder';
-            if (me || founder) { m.appendChild(el('span', 'muted', me ? 'You' : 'Founder')); tr.appendChild(m); tb.appendChild(tr); return; }
+            const me = cMe && a.id === cMe.id, founder = a.badge === 'founder', prot = protIds.has(a.id);
+            if (me || founder || prot) { m.appendChild(el('span', 'muted', me ? 'You' : prot ? 'Protected' : 'Founder')); tr.appendChild(m); tb.appendChild(tr); return; }
             const role = el('select'); role.setAttribute('aria-label', 'Role for ' + name);
-            [['', 'Member'], ['trial_mod', 'Trial mod'], ['mod', 'Mod'], ['developer', 'Developer'], ['admin', 'Admin']].forEach(([v, l]) => { const o = el('option', '', l); o.value = v; if ((a.badge || '') === v) o.selected = true; role.appendChild(o); });
+            [['', 'Member'], ['trial_mod', 'Trial mod'], ['mod', 'Mod'], ['developer', 'Developer'], ['admin', 'Admin'], ['owner', 'Owner']].forEach(([v, l]) => { const o = el('option', '', l); o.value = v; if ((a.badge || '') === v) o.selected = true; role.appendChild(o); });
             role.onchange = () => act('mod_set_badge', { target: a.id, new_badge: role.value }, name + ' is now ' + (ROLE[role.value] || 'a member') + '.');
             const to = el('select'); to.setAttribute('aria-label', 'Timeout for ' + name);
             [['', timed ? 'Timed out…' : 'Timeout…'], ['10', '10 minutes'], ['60', '1 hour'], ['1440', '1 day'], ['10080', '1 week'], ['0', 'Remove timeout']].forEach(([v, l]) => { const o = el('option', '', l); o.value = v; to.appendChild(o); });
@@ -37816,7 +37831,8 @@ Pong = {
     if (prof) { cMe.username = prof.username; cBadges.set(cMe.id, prof.badge || ''); cState.set(cMe.id, { banned: !!prof.banned, mutedUntil: prof.muted_until || null }); cAvLearn(prof); }
     cNames.set(cMe.id, cMe.username);
     const mb = cEl('cMeBadge'); mb.textContent = ''; const myBadge = cBadge(cBadges.get(cMe.id)); if (myBadge) mb.appendChild(myBadge);
-    cEl('cAdminBtn').hidden = cMyRank() < 5;   /*vx-admin-1*/
+    /*vx-owner-1*/ await cSrvLoad(true); if (!cSrvLoad.t) cSrvLoad.t = setInterval(() => { if (cMe) cSrvLoad(); }, 120000);
+    cEl('cAdminBtn').hidden = cMyRank() < 6;   /*vx-admin-1*/
     cEl('cMeName').textContent = cShow(cMe.id) || cMe.username; cEl('cMeName').title = '@' + cMe.username; cAvatar(cEl('cMeAv'), cMe.username, cMe.id);
     cView('cApp');
     let { data: chans, error } = await sb.from('channels').select('id,name,locked,position,kind').order('position');
@@ -39887,7 +39903,7 @@ Pong = {
 
   /* ---------- Update button: download the newest Umbra ---------- */
   // This file's version. Files from before 1.4.3 have no number and count as 1.4.2.
-  const VERTX_VERSION = '1.7.2';   // bumped automatically when the founder publishes from the Admin panel
+  const VERTX_VERSION = '1.7.3';   // bumped automatically when the founder publishes from the Admin panel
   window.vxVersion = VERTX_VERSION;
   // Where new versions are published: GitHub Releases of this repo. To publish: upload the new file as
   // vertx.html, then create a release whose tag is the version (e.g. v1.4.6). The newest release wins;
@@ -40536,7 +40552,9 @@ Pong = {
         const { data } = await sb.auth.getSession();
         const u = data && data.session && data.session.user; if (!u) return null;
         const { data: p } = await sb.from('profiles').select('badge').eq('id', u.id).maybeSingle();
-        return { id: u.id, rank: RANK[(p && p.badge) || ''] || 0 };
+        let rank = RANK[(p && p.badge) || ''] || 0;
+        /*vx-owner-1*/ if (!rank) { try { const { data: rk } = await sb.rpc('staff_rank'); rank = rk | 0; } catch (_) {} }
+        return { id: u.id, rank };
       };
       const isAdmin = () => !!(adsMe && sb && adsMe.rank >= 4);
       const shrink = async f => {
